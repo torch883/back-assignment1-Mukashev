@@ -1,6 +1,8 @@
+const crypto = require('crypto');
 const { STUDENT, RESOURCE } = require('./config');
-const { sendJson, sendError } = require('./utils');
-const { readAll } = require('./storage');
+const { sendJson, sendError, parseBody } = require('./utils');
+const { readAll, writeAll } = require('./storage');
+const { validate, pickFields } = require('./validate');
 
 function getInfo(req, res) {
   const base = `/api/${RESOURCE}`;
@@ -23,4 +25,18 @@ async function getOne(req, res, { id }) {
   sendJson(res, 200, { data: record });
 }
 
-module.exports = { getInfo, getAll, getOne };
+async function create(req, res) {
+  const body = await parseBody(req);
+  if (body === null) return sendError(res, 400, 'Body must be a valid JSON object');
+  const errors = validate(body);
+  if (errors.length > 0) return sendError(res, 400, 'Validation failed', errors);
+
+  const now = new Date().toISOString();
+  const record = { id: crypto.randomUUID(), ...pickFields(body), createdAt: now, updatedAt: now };
+  const records = await readAll();
+  records.push(record);
+  await writeAll(records);
+  sendJson(res, 201, { data: record }, { Location: `/api/${RESOURCE}/${record.id}` });
+}
+
+module.exports = { getInfo, getAll, getOne,create };

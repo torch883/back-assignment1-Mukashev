@@ -12,7 +12,7 @@ async function route(req, res) {
   if (parts.length === 0) {
     methods = { GET: handlers.getInfo };
   } else if (isResource && parts.length === 2) {
-    methods = { GET: handlers.getAll };
+    methods = { GET: handlers.getAll, POST: handlers.create };
   } else if (isResource && parts.length === 3) {
     methods = { GET: handlers.getOne };
   } else {
