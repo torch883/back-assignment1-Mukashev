@@ -1,3 +1,4 @@
+const route = require('./router');
 const http = require('http');
 const { sendError } = require('./utils');
 
@@ -12,7 +13,7 @@ const server = http.createServer(async (req, res) => {
   });
 
   try {
-    sendError(res, 404, 'Route not found');
+    await route(req, res);
   } catch (error) {
     console.error(error);
     sendError(res, 500, 'Internal server error');
