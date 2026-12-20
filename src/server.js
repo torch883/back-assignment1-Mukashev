@@ -1,6 +1,7 @@
-const route = require('./router');
 const http = require('http');
+const route = require('./router');
 const { sendError } = require('./utils');
+const { readAll } = require('./storage');
 
 const PORT = process.env.PORT || 3000;
 
@@ -19,5 +20,8 @@ const server = http.createServer(async (req, res) => {
     sendError(res, 500, 'Internal server error');
   }
 });
+
+
+readAll().catch(console.error);
 
 server.listen(PORT, () => console.log(`Server: http://localhost:${PORT}`));
